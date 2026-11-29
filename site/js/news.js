@@ -343,6 +343,7 @@
         document.getElementById('sm-date').textContent = '';
         document.getElementById('sm-tags').innerHTML = '';
         document.getElementById('sm-body').innerHTML = '';
+        document.getElementById('sm-body').dataset.storyId = '';
         var sourceLink = document.getElementById('sm-source-link');
         if (sourceLink) {
             sourceLink.hidden = true;
@@ -432,6 +433,8 @@
         var newsLink = document.getElementById('sm-news-link');
         if (newsLink) newsLink.href = '/news';
         document.title = title + ' \u2014 Kamunity News';
+        bodyEl.dataset.storyId=story.id;
+        document.dispatchEvent(new CustomEvent('kamunity-story-rendered',{detail:{id:story.id}}));
     }
 
     // Never interpret story content as HTML. Only the bounded formatter selects
