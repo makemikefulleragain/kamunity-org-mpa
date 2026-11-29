@@ -11,7 +11,7 @@ const format = context.window.KamunityArticleFormat;
 const body = 'Opening with **important context**.\n\n**Why this matters**\n\nSecond paragraph.\n\n## Next steps\n\n- Check the source\n- Keep the limits\n\n1. Review\n2. Decide';
 
 class Element {
-  constructor(tag) { this.tag = tag; this.children = []; this.attributes = {}; this._text = ''; }
+  constructor(tag) { this.tag = tag; this.children = []; this.attributes = {}; this._text = ''; this.dataset = {}; }
   appendChild(child) { this.children.push(child); }
   replaceChildren() { this.children = []; this._text = ''; }
   set textContent(value) { this._text = value; this.children = []; }
@@ -24,7 +24,8 @@ function render(story) {
   const modal = script.match(/function renderStoryModal\(story\) \{[\s\S]*?\n    \}/)[0];
   const inline = script.match(/function appendArticleText\(element, text\) \{[\s\S]*?\n    \}/)[0];
   const safeUrl = script.match(/function safeOriginalSourceUrl\(value\) \{[\s\S]*?\n    \}/)[0];
-  runInNewContext(`${inline}\n${safeUrl}\n(${modal})(story)`, { ...context, story, document, escWh: value => String(value).replace(/[<>&"]/g, '') });
+  document.dispatchEvent = () => {};
+  runInNewContext(`${inline}\n${safeUrl}\n(${modal})(story)`, { ...context, story, document, CustomEvent: class {constructor(type,init){this.type=type;this.detail=init.detail;}}, escWh: value => String(value).replace(/[<>&"]/g, '') });
   return elements.get('sm-body');
 }
 
