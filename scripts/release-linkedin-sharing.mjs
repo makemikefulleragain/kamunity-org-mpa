@@ -19,6 +19,11 @@ try{
  if(!response.ok||!html.includes('id="kamunity-initial-story"')||!html.includes('property="og:image"')||!html.includes('rel="canonical"'))throw new Error('live_sharing_metadata_failed');
  const imageUrl=html.match(/property="og:image" content="([^"]+)"/)?.[1]?.replaceAll('&amp;','&');if(!imageUrl?.startsWith('https://phoenix-node.netlify.app/'))throw new Error('unexpected_preview_image_origin');
  const image=await fetch(imageUrl,{signal:AbortSignal.timeout(25000)}),png=Buffer.from(await image.arrayBuffer());if(!image.ok||png.readUInt32BE(16)!==1200||png.readUInt32BE(20)!==630)throw new Error('live_preview_image_failed');
+ const weekly=await(await fetch('https://phoenix-node.netlify.app/.netlify/functions/public-weekly-summaries',{signal:AbortSignal.timeout(30000)})).json(),edition=weekly.items?.[0];if(!edition)throw new Error('public_weekly_edition_required');
+ const episode=await fetch('https://kamunity-org-mpa.netlify.app/briefings/'+edition.id,{signal:AbortSignal.timeout(30000)}),episodeHtml=await episode.text();
+ if(!episode.ok||!episodeHtml.includes(edition.script.slice(0,40))||!episodeHtml.includes('public-weekly-image?id='+edition.id)||!episodeHtml.includes('rel="canonical"'))throw new Error('live_episode_page_failed');
+ const transcript=await fetch('https://kamunity-org-mpa.netlify.app/briefings/'+edition.id+'?download=transcript',{signal:AbortSignal.timeout(30000)}),words=await transcript.text();
+ if(!transcript.ok||!transcript.headers.get('content-disposition')?.includes('attachment')||!words.includes(edition.script))throw new Error('live_episode_download_failed');
  await writeFile('output/health/linkedin-mpa-readback.json',JSON.stringify({ok:true,deployId:release.deploy_id,storyId:story.id,metadataInInitialHtml:true,image:{width:1200,height:630,bytes:png.length}},null,2)+'\n');console.log(JSON.stringify({released:true,deployId:release.deploy_id,previous:expected,sourceCommit:commit}));
 }catch(error){if(release?.deploy_id)api('restoreSiteDeploy',{site_id:site,deploy_id:expected});throw error;}
 finally{if(locked){const current=api('getSite',{site_id:site});api('lockDeploy',{deploy_id:current.published_deploy.id});}}

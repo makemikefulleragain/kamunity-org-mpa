@@ -25,7 +25,12 @@ export function episodePage(e,origin){
 }
 export function createBriefingPage({fetchImpl=fetch,origin=resolvePhoenixOrigin}={}){return async event=>{
   if(!['GET','HEAD'].includes(event.httpMethod))return {statusCode:405,headers:{...headers,Allow:'GET, HEAD'},body:''};
-  const params=event.queryStringParameters||{},id=params.edition,upstream=origin(event),head=event.httpMethod==='HEAD';
+  // Netlify preserves the incoming path but does not consistently add query
+  // parameters from a rewrite destination to the v1 function event.
+  const params=event.queryStringParameters||{};
+  let rawPath='';try{rawPath=new URL(event.rawUrl).pathname;}catch{}
+  const routed=[event.path,rawPath].find(p=>/^\/briefings\/[^/]+\/?$/.test(p||''));
+  const id=routed?routed.split('/')[2]:params.edition,upstream=origin(event),head=event.httpMethod==='HEAD';
   const unavailable=code=>({statusCode:code,headers:{...headers,'X-Robots-Tag':'noindex, nofollow'},body:head?'':shell(code===404?'Edition unavailable':'Briefings temporarily unavailable','<h1>'+(code===404?'Edition unavailable':'Briefings temporarily unavailable')+'</h1><p><a href="/briefings">Browse weekly briefings</a></p>')});
   if(id&&!validEditionId(id))return unavailable(404);
   if(!upstream)return unavailable(503);

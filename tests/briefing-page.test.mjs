@@ -25,3 +25,11 @@ test('upstream errors and forged audio destinations fail closed; archive works i
  const bad=createBriefingPage({fetchImpl:async()=>response([{...edition,audioUrl:'https://example.org/private'}])});assert.equal((await bad(event)).statusCode,503);
  const failed=createBriefingPage({fetchImpl:async()=>{throw Error('private details');}});const out=await failed(event);assert.equal(out.statusCode,503);assert.ok(!out.body.includes('private details'));
 });
+test('rewritten episode paths work without injected query parameters and preserve download actions',async()=>{
+ const handler=createBriefingPage({fetchImpl:async()=>response([edition])});
+ for(const route of [{path:'/briefings/'+id},{path:'/.netlify/functions/briefing-page',rawUrl:'https://kamunity-org-mpa.netlify.app/briefings/'+id}]){
+  const r=await handler({...event,...route,queryStringParameters:{}});assert.equal(r.statusCode,200);assert.ok(r.body.includes(edition.script.split('\n')[0]));
+  const d=await handler({...event,...route,queryStringParameters:{download:'transcript'}});assert.match(d.headers['Content-Disposition'],/attachment/);assert.ok(d.body.includes(edition.script));
+ }
+ assert.equal((await handler({...event,path:'/briefings/2026-12-07',queryStringParameters:{edition:id}})).statusCode,404);
+});

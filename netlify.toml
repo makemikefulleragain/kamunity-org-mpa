@@ -76,7 +76,7 @@
 
 [[redirects]]
   from = "/briefings/:edition"
-  to = "/.netlify/functions/briefing-page?edition=:edition"
+  to = "/.netlify/functions/briefing-page"
   status = 200
   force = true
 
