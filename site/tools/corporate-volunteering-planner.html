@@ -333,6 +333,7 @@
     }
 
     @media print {
+      @page { size: A4; margin: 16mm; }
       .topbar, nav, .screen-only, .notice, .preview-actions { display: none !important; }
       body { background: #fff; color: #000; font-size: 11pt; }
       header, main, footer { width: 100%; }
@@ -348,6 +349,15 @@
       h1 { font-size: 28pt; }
       h2 { color: #000; page-break-after: avoid; }
       a { color: #000; text-decoration: none; }
+      body.printing-document header, body.printing-document footer,
+      body.printing-document .layout > div > section:not(#preview),
+      body.printing-document #preview > h2,
+      body.printing-document #preview > p { display: none !important; }
+      body.printing-document #preview { margin: 0; }
+      body.printing-document #docPreview { display: block !important; border: 0; padding: 0; margin: 0; }
+      .doc-output h1 { font-size: 22pt; }
+      .doc-output table { page-break-inside: auto; font-size: 10pt; }
+      .doc-output tr { page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -707,6 +717,21 @@ I have three dates available in [month/quarter]. Would 20 minutes this week or n
       URL.revokeObjectURL(url);
     }
 
+    function preparePrint() {
+      const preview = document.getElementById("docPreview");
+      preview.innerHTML = buildDocument();
+      preview.classList.add("active");
+      document.body.classList.add("printing-document");
+    }
+
+    function printDocument() {
+      preparePrint();
+      window.print();
+    }
+
+    window.addEventListener("beforeprint", preparePrint);
+    window.addEventListener("afterprint", () => document.body.classList.remove("printing-document"));
+
     function clearForm() {
       const confirmed = window.confirm("Clear all answers from this page? This cannot be undone.");
       if (!confirmed) return;
@@ -729,8 +754,8 @@ I have three dates available in [month/quarter]. Would 20 minutes this week or n
     document.getElementById("previewBtn2").addEventListener("click", showPreview);
     document.getElementById("wordBtn").addEventListener("click", exportWord);
     document.getElementById("wordBtn2").addEventListener("click", exportWord);
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
-    document.getElementById("printBtn2").addEventListener("click", () => window.print());
+    document.getElementById("printBtn").addEventListener("click", printDocument);
+    document.getElementById("printBtn2").addEventListener("click", printDocument);
     document.getElementById("clearBtn").addEventListener("click", clearForm);
   </script>
 </body>

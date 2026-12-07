@@ -211,10 +211,15 @@
             color: var(--ash);
         }
 
+        .print-value { display: none; }
         @media print {
             .screen-only { display: none; }
             body { padding: 0; }
             .fill-field, .fill-area { border-color: #ccc; }
+            body.print-ready .fill-field, body.print-ready .fill-area { display: none !important; }
+            body.print-ready .print-value { display: block; white-space: pre-wrap; overflow-wrap: anywhere; border-bottom: 1px solid #ccc; padding: 0.4rem 0; min-height: 1.4em; }
+            .template-block { break-inside: auto; }
+            h2, h3, .fill-label { break-after: avoid; }
         }
     </style>
 </head>
@@ -415,5 +420,22 @@
     <p>Questions? <a href="mailto:mike@kamunityconsulting.com">mike@kamunityconsulting.com</a></p>
 </footer>
 
+<script>
+function prepareBoardPrint() {
+  document.querySelectorAll('.print-value').forEach(node => node.remove());
+  document.querySelectorAll('.fill-field, .fill-area').forEach(field => {
+    const value = document.createElement('div');
+    value.className = 'print-value';
+    value.textContent = field.value || '\u00a0';
+    field.insertAdjacentElement('afterend', value);
+  });
+  document.body.classList.add('print-ready');
+}
+window.addEventListener('beforeprint', prepareBoardPrint);
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('print-ready');
+  document.querySelectorAll('.print-value').forEach(node => node.remove());
+});
+</script>
 </body>
 </html>
