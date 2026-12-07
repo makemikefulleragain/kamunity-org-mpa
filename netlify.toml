@@ -11,6 +11,9 @@
 [functions."news-page"]
   timeout = 26
 
+[functions."briefing-page"]
+  timeout = 26
+
 # ── Security headers (all pages) ─────────────────────────────────────────────
 [[headers]]
   for = "/.netlify/functions/*"
@@ -64,6 +67,18 @@
   from = "/door-gen-template"
   to = "/door-gen-template.html"
   status = 200
+
+[[redirects]]
+  from = "/briefings"
+  to = "/.netlify/functions/briefing-page"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/briefings/:edition"
+  to = "/.netlify/functions/briefing-page?edition=:edition"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/news"

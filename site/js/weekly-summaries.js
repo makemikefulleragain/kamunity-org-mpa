@@ -70,7 +70,7 @@
     var panel = recording(item, hero, button); panel.hidden = true;
     var links = el('div', undefined, { class: 'weekly-links' }), transcriptButton = el('button', 'Read transcript', { type: 'button', class: 'weekly-text-button' });
     transcriptButton.addEventListener('click', function () { panel.hidden = false; panel.querySelector('details').open = true; panel.querySelector('summary').focus(); });
-    links.append(transcriptButton, el('a', 'Past summaries →', { href: '/warehouse#weekly-summaries' })); hero.append(links);
+    links.append(transcriptButton, el('a', 'Edition and downloads', { href: '/briefings/'+item.id }), el('a', 'Past summaries →', { href: '/warehouse#weekly-summaries' })); hero.append(links);
     hero.append(el('p', 'New edition every Sunday at 7am Perth · AI narration', { class: 'weekly-status' }));
   }
   function drawArchive() {
@@ -95,7 +95,7 @@
         history.replaceState(null, '', '#weekly-' + item.id);
         listening.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
-      link.addEventListener('click', function () { open(true); }); readButton.addEventListener('click', function () { open(false); }); card.append(link, readButton); row.append(card);
+      link.addEventListener('click', function () { open(true); }); readButton.addEventListener('click', function () { open(false); }); card.append(link, readButton,el('a','Edition and downloads',{href:'/briefings/'+item.id,class:'weekly-text-button'})); row.append(card);
     });
     if (!matching.length) row.append(el('p', items.length ? 'No summaries match this search.' : 'The first weekly edition is being prepared.', { class: 'catalogue-empty' }));
     archive.append(row, listening);
